@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suriaprakash portfolio</title>
+<meta name="claude:search" content="A personal portfolio site for a software engineering student with three pages: a home page with skills, experience and education, a projects page led by a detailed case study of FocusBox (a phone lockbox, pet timer and study leaderboard) with a clickable pet screen demo, and a certificates and awards page. Clean technical layout with a monospace hardware feel, in light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: three hash-routed pages (home, projects, certificates) in one narrow column; sections read
+   like labelled readouts, echoing the small status screens on the FocusBox hardware. */
+:root{
+  --bg:#F1F3F6;
+  --surface:#FFFFFF;
+  --ink:#131A23;
+  --muted:#586371;
+  --line:#D7DDE5;
+  --accent:#2446E6;
+  --accent-ink:#FFFFFF;
+  --ok:#14825A;
+  --bad:#C4392B;
+  --screen:#0D1A14;
+  --screen-ink:#A6F3C8;
+  --screen-dim:#5E8F77;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1117;
+    --surface:#151B23;
+    --ink:#E6EBF1;
+    --muted:#9AA5B3;
+    --line:#252E3A;
+    --accent:#8FA4FF;
+    --accent-ink:#0D1117;
+    --ok:#4FD39A;
+    --bad:#FF7B6B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1117;
+  --surface:#151B23;
+  --ink:#E6EBF1;
+  --muted:#9AA5B3;
+  --line:#252E3A;
+  --accent:#8FA4FF;
+  --accent-ink:#0D1117;
+  --ok:#4FD39A;
+  --bad:#FF7B6B;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--font-mono)}
+
+/* top bar */
+.bar{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--ink)}
+.bar nav{display:flex;gap:6px;flex-wrap:wrap;font-size:.92rem}
+.bar nav a{color:var(--muted);text-decoration:none;padding:5px 11px;border-radius:999px}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+
+/* views */
+.view{display:none}
+.view.on{display:block}
+
+/* shared pieces */
+.tag{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);letter-spacing:.02em;margin-bottom:16px}
+.kicker{font-family:var(--font-mono);font-size:.78rem;color:var(--accent);margin-bottom:10px}
+.intro{margin-top:14px;color:var(--muted);max-width:62ch}
+section{padding:52px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(1.6rem,3vw,2.15rem);letter-spacing:-.015em;max-width:24ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:1.15rem;margin-bottom:10px}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.stack span{font-family:var(--font-mono);font-size:.78rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.btn{display:inline-block;margin-top:20px;font:500 .92rem var(--font-body);background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:10px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.page-head{padding:48px 0 36px}
+.page-head h1{font-size:clamp(2rem,4.4vw,3rem);letter-spacing:-.02em}
+
+/* home hero */
+.hero{padding:56px 0 48px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;letter-spacing:-.025em}
+.hero .lede{margin-top:20px;font-size:1.08rem;color:var(--muted);max-width:56ch}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.portrait{justify-self:center;width:min(100%,260px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:1px solid var(--line);box-shadow:0 0 0 8px var(--surface)}
+
+/* featured project card on home */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.feature h3{font-size:1.5rem;margin-bottom:8px}
+.feature p{color:var(--muted);max-width:60ch}
+.feature-links{display:grid;gap:10px;justify-items:stretch;text-align:center}
+.feature-links .btn{margin-top:0}
+
+/* skills / timeline */
+.cols{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.cols h3{font-size:1.1rem;margin-bottom:6px}
+.skillgrid{display:grid;gap:18px;margin-top:8px}
+.skillgrid h4{font-family:var(--font-mono);font-size:.74rem;font-weight:500;color:var(--muted);margin:0 0 8px}
+.skillgrid .stack{margin-top:0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:116px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl .when{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);padding-top:3px}
+.tl b{font-weight:600}
+.tl span{display:block;color:var(--muted);font-size:.92rem}
+.tl li:first-child{padding-top:4px}
+
+/* certificates page */
+.awards{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.award{display:grid;gap:6px}
+.award .when{font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
+.award h3{font-size:1.1rem;margin:0}
+.award p{color:var(--muted);font-size:.9rem}
+.certs{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cert h3{font-size:1.02rem;margin-bottom:4px}
+.cert .when{font-family:var(--font-mono);font-size:.72rem;color:var(--muted)}
+.empty{margin-top:20px;border:1px dashed var(--line);border-radius:14px;padding:28px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:1.1rem;margin-bottom:6px}
+
+/* pet screen demo */
+.case{padding:12px 0 52px}
+.case .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.case h2.big{font-size:clamp(2rem,4.2vw,3rem);font-weight:700;letter-spacing:-.02em;max-width:18ch}
+.case .lede{margin-top:20px;font-size:1.05rem;color:var(--muted);max-width:56ch}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.roles span{font-family:var(--font-mono);font-size:.78rem;border:1px solid var(--line);background:var(--surface);padding:5px 10px;border-radius:999px}
+.roles span.mine{border-color:var(--accent);color:var(--accent)}
+.device{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.screen{
+  background:var(--screen);color:var(--screen-ink);border-radius:10px;
+  aspect-ratio:96/64;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;
+  font-family:var(--font-mono);box-shadow:inset 0 0 0 2px #00000055;
+}
+.screen svg{width:84px;height:84px}
+.screen .st{font-size:clamp(.9rem,2.2vw,1.1rem);font-weight:500;line-height:1.2}
+.screen .tm{font-size:1.9rem;font-weight:500;line-height:1.1;margin-top:4px}
+.screen .sub{font-size:.72rem;color:var(--screen-dim);margin-top:4px}
+.screen.bad{color:#FFB3A8}
+.screen.bad .sub{color:#C98A80}
+.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2c3a33;margin-right:6px;vertical-align:middle}
+.screen.bad .lamp{background:#FF6B57;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.screen.bad .lamp{animation:none}html{scroll-behavior:auto}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.seg button{font:500 .8rem var(--font-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:7px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg button.reset{margin-left:auto;background:transparent}
+.note{margin-top:12px;font-size:.88rem;color:var(--muted);min-height:3.9em}
+.rec{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-family:var(--font-mono);font-size:.78rem;color:var(--muted);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.rec b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.cap{font-size:.78rem;color:var(--muted);margin-top:10px}
+
+.clip{display:block;width:100%;max-width:860px;aspect-ratio:16/9;margin-top:24px;background:#000;border:1px solid var(--line);border-radius:14px}
+/* 3D viewer */
+.viewer{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:20px;align-items:start}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#3b4a5c 0%,#1f2a37 70%,#161e28 100%);border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:540px;width:100%}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.stage canvas:active{cursor:grabbing}
+.stage .msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#9fb0c3;font-size:.9rem;pointer-events:none}
+.stage .hint{position:absolute;left:12px;bottom:10px;font-family:var(--font-mono);font-size:.7rem;color:#9fb0c3;pointer-events:none}
+.vpanel{display:grid;gap:18px}
+.vpanel h3{font-family:var(--font-mono);font-size:.72rem;font-weight:500;color:var(--muted);margin:0 0 8px}
+.tabs{display:grid;gap:6px}
+.tabs button,.vrow button{font:500 .85rem var(--font-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 12px;border-radius:9px;cursor:pointer;text-align:left}
+.tabs button[aria-pressed="true"],.vrow button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.vrow{display:flex;gap:6px;flex-wrap:wrap}
+.vrow button{text-align:center;flex:1 1 auto}
+.vrow button:disabled{opacity:.45;cursor:not-allowed}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.88rem}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.vfact{font-size:.86rem;color:var(--muted)}
+
+.steps{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s;list-style:none;padding:0}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s}
+.steps li::before{content:"0" counter(s);font-family:var(--font-mono);font-size:.78rem;color:var(--accent);display:block;margin-bottom:10px}
+.steps h3{font-size:1.05rem;margin-bottom:8px}
+.steps p{font-size:.9rem;color:var(--muted)}
+
+.flow{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) 74px minmax(0,1fr);gap:0;align-items:stretch}
+.col{display:grid;gap:14px;align-content:center}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.node.me{border-color:var(--accent)}
+.node h3{font-size:1.02rem;margin-bottom:6px}
+.node p{font-size:.86rem;color:var(--muted)}
+.node .where{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);margin-bottom:6px;display:block}
+.link{display:grid;gap:14px;align-content:center;text-align:center;font-family:var(--font-mono);font-size:.7rem;color:var(--muted)}
+.link span{border-top:1px solid var(--muted);position:relative;padding-top:4px}
+.link span::after{content:"";position:absolute;right:0;top:-4px;border:4px solid transparent;border-left:6px solid var(--muted);border-right:0}
+.link.both span::before{content:"";position:absolute;left:0;top:-4px;border:4px solid transparent;border-right:6px solid var(--muted);border-left:0}
+
+.two{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card ul{margin:0;padding-left:1.1em;color:var(--muted);font-size:.93rem}
+.card li{margin:6px 0}
+.card li b{color:var(--ink);font-weight:600}
+.fields{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-mono);font-weight:500;color:var(--muted);font-size:.72rem}
+td:first-child{font-family:var(--font-mono);color:var(--ink)}
+td:last-child{color:var(--muted);white-space:normal}
+
+.team{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.team div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.team div.me b{color:var(--accent)}
+.team b{font-weight:600}
+.team span{color:var(--muted)}
+
+.mini{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mini .card{padding:18px}
+.mini h3{font-size:1rem;margin-bottom:4px}
+.mini .when{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-bottom:10px;display:block}
+.mini p{font-size:.88rem;color:var(--muted)}
+.mini .stack{margin-top:12px}
+.mini .stack span{font-size:.7rem}
+
+footer{border-top:1px solid var(--line);padding:44px 0 56px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer h2{font-size:1.5rem}
+footer p{color:var(--muted);margin-top:8px;max-width:46ch}
+footer .mail{font-family:var(--font-mono);font-size:1rem;margin-top:14px;display:block}
+footer .facts{font-size:.9rem;color:var(--muted);display:grid;gap:6px;align-content:start}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:32px}
+  .portrait{justify-self:start;width:160px;order:-1}
+  .case .wrap{grid-template-columns:1fr;gap:32px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr;gap:10px}
+  .link{grid-auto-flow:column;gap:10px;margin:2px 0}
+  .link span{border-top:0;border-left:1px solid var(--muted);padding:6px 0 6px 8px;text-align:left}
+  .link span::after,.link.both span::before{display:none}
+  .two,.mini,.cols,.awards,.certs{grid-template-columns:1fr}
+  .team{grid-template-columns:1fr}
+  .feature{grid-template-columns:1fr}
+  .viewer{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .steps{grid-template-columns:1fr}
+  .screen svg{width:64px;height:64px}
+  .screen .tm{font-size:1.5rem}
+  .team div{grid-template-columns:84px 1fr}
+  .tl li{grid-template-columns:1fr;gap:2px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#home">Suriaprakash</a>
+    <nav aria-label="Pages">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#projects" data-nav="projects">Projects</a>
+      <a href="#certificates" data-nav="certificates">Certificates</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="view on" id="view-home">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="tag">Software engineering student · Singapore</p>
+        <h1>Hi, I'm Suriaprakash. I build web apps and the databases behind them.</h1>
+        <p class="lede">I study Infocomm Technology (Software Engineering) at the Singapore Institute of Technology. I have built web applications with JavaScript, PHP and SQL databases, worked on an IoT project as an intern, and helped build FocusBox, a study tool that combines hardware and software.</p>
+        <div class="actions">
+          <a class="btn" href="#projects">See my projects</a>
+          <a class="btn ghost" href="#contact">Contact me</a>
+        </div>
+      </div>
+      <img class="portrait" src="data:image/jpeg;base64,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" alt="Portrait of Suriaprakash" width="260" height="260">
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Featured projects</p>
+      <div class="card feature">
+        <div>
+          <h3>FocusBox</h3>
+          <p>A 3D-printed phone lockbox, a pocket pet timer and a laptop app that keeps you on task, with a study-group leaderboard. I built the website and the cloud database.</p>
+          <div class="stack"><span>JavaScript</span><span>PostgreSQL</span><span>Neon</span><span>Team of 7</span></div>
+        </div>
+        <div class="feature-links">
+          <a class="btn ghost" href="#projects">Read the case study</a>
+          <a class="btn ghost" href="https://youtu.be/-jAvZyRS8xA" target="_blank" rel="noopener">Watch the demo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Background</p>
+      <h2>Skills, experience and education</h2>
+      <div class="cols">
+        <div>
+          <h3>Skills</h3>
+          <div class="skillgrid">
+            <div><h4>Languages</h4><div class="stack"><span>JavaScript</span><span>PHP</span><span>C#</span><span>HTML5</span><span>CSS</span></div></div>
+            <div><h4>Databases</h4><div class="stack"><span>MySQL</span><span>PostgreSQL</span></div></div>
+            <div><h4>Practice</h4><div class="stack"><span>UI/UX design</span><span>Problem solving</span><span>Debugging and testing</span><span>Teamwork</span></div></div>
+          </div>
+        </div>
+        <div>
+          <h3>Experience and education</h3>
+          <ul class="tl">
+            <li><span class="when">Aug 2026 –</span><div><b>BEng, Infocomm Technology (Software Engineering)</b><span>Singapore Institute of Technology</span></div></li>
+            <li><span class="when">Sep 2023 – Feb 2024</span><div><b>Software engineering intern</b><span>Omnicam. Worked on a smart appliances IoT project: improved the company website with JavaScript, worked with MySQL, and helped test and debug features.</span></div></li>
+            <li><span class="when">2024</span><div><b>Diploma in Infocomm and Media Engineering</b><span>Nanyang Polytechnic</span></div></li>
+            <li><span class="when">Completed May 2026</span><div><b>National Service, Signal Operator</b><span>Singapore Armed Forces</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Recognition</p>
+      <h2>Awards and certificates</h2>
+      <p class="intro">Best in Digital Media and Design at the AY2022 Semester 1 showcase, and two academic excellence awards from secondary school.</p>
+      <a class="btn ghost" href="#certificates">See awards and certificates</a>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PROJECTS ============ -->
+<div class="view" id="view-projects">
+  <div class="wrap page-head">
+    <p class="kicker">Projects</p>
+    <h1>Things I have built</h1>
+    <p class="intro">Team and solo projects, with the details of how each one works.</p>
+  </div>
+
+  <div class="case">
+    <div class="wrap">
+      <div>
+        <p class="tag">FocusBox · ICT1011 team project · SIT</p>
+        <h2 class="big">A lockbox for your phone and a pet that cares whether you study.</h2>
+        <p class="lede">FocusBox pairs a 3D-printed phone lockbox with TinyPet, a pocket pet timer, and a laptop app that watches for distractions. Finished sessions are saved to a cloud database and ranked on a study-group leaderboard. I built the website and the cloud database.</p>
+        <div class="roles" aria-label="My roles on the project">
+          <span class="mine">Web UI</span>
+          <span class="mine">Cloud database</span>
+          <span class="mine">Video editor</span>
+          <span>Team of 7</span>
+        </div>
+        <a class="btn" href="#demo-video">Watch the demo</a>
+      </div>
+
+      <div class="device" id="demo">
+        <div class="screen" id="screen" role="img" aria-label="TinyPet screen">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="8" y="10" width="48" height="46" rx="16" fill="none" stroke="currentColor" stroke-width="3"/>
+            <circle cx="24" cy="30" r="3.2" fill="currentColor"/>
+            <circle cx="40" cy="30" r="3.2" fill="currentColor"/>
+            <path id="mouth" d="M22 40 Q32 50 42 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="st"><span class="lamp"></span><span id="label">ON TASK</span></div>
+            <div class="tm" id="left">25:00</div>
+            <div class="sub">off task <span id="off">0:00</span></div>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Simulate what Focus Guard sees">
+          <button type="button" data-s="on" aria-pressed="true">On task</button>
+          <button type="button" data-s="window" aria-pressed="false">Wrong app</button>
+          <button type="button" data-s="phone" aria-pressed="false">Phone seen</button>
+          <button type="button" data-s="cover" aria-pressed="false">Camera covered</button>
+          <button type="button" data-s="box" aria-pressed="false">Box lifted</button>
+          <button type="button" class="reset" id="reset">Restart</button>
+        </div>
+        <p class="note" id="note" aria-live="polite"></p>
+        <div class="rec" aria-label="Session record being built">
+          <span>planned_seconds</span><b>1500</b>
+          <span>focused_seconds</span><b id="foc">0</b>
+          <span>slips</span><b id="slips">0</b>
+          <span>status</span><b id="stat">running</b>
+        </div>
+        <p class="cap">A simulation of the pet screen. The record above uses the fields the laptop sends to the server.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="demo-video">
+    <div class="wrap">
+      <p class="kicker">Demo</p>
+      <h2>FocusBox in action</h2>
+      <p class="intro">The opening of our demo video. The full walkthrough is on YouTube.</p>
+      <video class="clip" controls playsinline preload="metadata" poster="poster.jpg">
+        <source src="demo.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="https://youtu.be/-jAvZyRS8xA" target="_blank" rel="noopener">Watch it on YouTube</a>.
+      </video>
+      <a class="btn ghost" href="https://youtu.be/-jAvZyRS8xA" target="_blank" rel="noopener">Watch the full demo on YouTube</a>
+    </div>
+  </section>
+
+  <section id="model3d">
+    <div class="wrap">
+      <p class="kicker">3D model</p>
+      <h2>FocusBox and TinyPet in 3D</h2>
+      <p class="intro">The full assembly from our CAD file: the lockbox with the monitor on its lid, and the portable TinyPet beside it. Drag to rotate. Open the lid, pull the parts apart and change what the screens show.</p>
+      <div class="viewer">
+        <div class="stage" id="stage">
+          <canvas id="glc" role="img" aria-label="Interactive 3D model of the FocusBox lockbox and the TinyPet. Drag to rotate."></canvas>
+          <div class="msg" id="stagemsg">Loading 3D model…</div>
+          <span class="hint">drag to rotate</span>
+        </div>
+        <div class="vpanel">
+          <div>
+            <h3>Look at</h3>
+            <div class="tabs" role="group" aria-label="Choose what to look at">
+              <button type="button" data-f="whole" aria-pressed="true">Whole set</button>
+              <button type="button" data-f="focusbox" aria-pressed="false">FocusBox lockbox</button>
+              <button type="button" data-f="pet" aria-pressed="false">TinyPet</button>
+            </div>
+          </div>
+          <div>
+            <h3>Lid</h3>
+            <div class="vrow" role="group" aria-label="Lid position">
+              <button type="button" data-l="0" aria-pressed="true">Closed</button>
+              <button type="button" data-l="1" aria-pressed="false">Open</button>
+            </div>
+          </div>
+          <div>
+            <h3>Parts</h3>
+            <div class="vrow" role="group" aria-label="Assembly view">
+              <button type="button" data-e="0" aria-pressed="true">Assembled</button>
+              <button type="button" data-e="1" aria-pressed="false">Exploded</button>
+            </div>
+          </div>
+          <div>
+            <h3>TinyPet screen</h3>
+            <div class="vrow" role="group" aria-label="TinyPet screen state">
+              <button type="button" data-s="on" aria-pressed="true">On task</button>
+              <button type="button" data-s="bad" aria-pressed="false">Distracted</button>
+            </div>
+          </div>
+          <div>
+            <div class="vrow" role="group" aria-label="Camera">
+              <button type="button" id="zin">Zoom in</button>
+              <button type="button" id="zout">Zoom out</button>
+              <button type="button" id="zreset">Reset</button>
+            </div>
+          </div>
+          <div>
+            <h3>Colours</h3>
+            <ul class="legend">
+              <li><i style="background:#dde3dd"></i>Body</li>
+              <li><i style="background:#2c7376"></i>Moving and inner parts</li>
+              <li><i style="background:#162429"></i>Display</li>
+            </ul>
+            <p class="vfact" id="vfact" style="margin-top:10px"></p>
+          </div>
+        </div>
+      </div>
+      <p class="cap" style="margin-top:14px">Screen contents are examples. The lockbox monitor shows the status readout from the box firmware, and its text changes when the lid opens.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Walkthrough</p>
+      <h2>One study session, start to finish</h2>
+      <p class="intro">The phone goes into the box, the laptop watches the screen, and the pet reacts to both. Time spent distracted is taken off the minutes you get credit for.</p>
+      <ol class="steps">
+        <li><h3>Calibrate the box</h3><p>Take the phone out, shut the lid and hold a button for two seconds. The box measures its empty floor and shows it as <span class="mono">Floor: xx mm</span>.</p></li>
+        <li><h3>Start a session</h3><p>Run Focus Guard on the laptop. On TinyPet choose FOCUS, set the minutes and press START, then confirm you are using the FocusBox.</p></li>
+        <li><h3>Stay on task</h3><p>Focus Guard checks the front window against an allowed-apps list. More than three seconds on anything else sets off an alarm that stops only when you switch back.</p></li>
+        <li><h3>Save and compete</h3><p>When the session ends the pet signs it, the laptop sends it to the server, and it counts on your dashboard and your group's leaderboard.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Architecture</p>
+      <h2>The laptop sits in the middle</h2>
+      <p class="intro">The box and the pet never talk to each other. Each one talks only to the Focus Guard script, which decides what the pet should show and reports finished sessions.</p>
+      <div class="flow">
+        <div class="col">
+          <div class="node"><span class="where">firmware · TinyScreen+</span><h3>FocusBox</h3><p>A Hall sensor reads the lid, a time-of-flight sensor checks the phone is inside, and an accelerometer notices when the box is moved.</p></div>
+          <div class="node"><span class="where">firmware · TinyScreen+</span><h3>TinyPet</h3><p>Countdown, pet mood and growth, rank screen, and the alarm through a speaker and buzzer.</p></div>
+        </div>
+        <div class="link both" aria-hidden="true"><span>BLE</span><span>USB or BLE</span></div>
+        <div class="col">
+          <div class="node"><span class="where">Python · laptop</span><h3>Focus Guard</h3><p>Watches the active window and, if switched on, the camera for a phone. Tells the pet ON or OFF every second and forwards finished sessions.</p></div>
+        </div>
+        <div class="link" aria-hidden="true"><span>HTTPS</span></div>
+        <div class="col">
+          <div class="node me"><span class="where">FastAPI · PostgreSQL on Neon</span><h3>Cloud database</h3><p>Accounts, paired pets, sessions and study groups, hosted in Singapore.</p></div>
+          <div class="node me"><span class="where">JavaScript · browser</span><h3>Website</h3><p>Dashboard, study groups and leaderboard.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">My contribution</p>
+      <h2>The website and the cloud database</h2>
+      <p class="intro">My part makes a session count beyond one laptop: your focus time follows your account, and your friends can see it.</p>
+      <div class="two">
+        <div class="card">
+          <h3>Website</h3>
+          <ul>
+            <li><b>Sign up and log in</b> so each TinyPet pairs to its owner's account with a short code.</li>
+            <li><b>Dashboard</b> with focus time today, this week, this month and this year, plus your best day.</li>
+            <li><b>Study groups</b> you create, share by join code and let friends join.</li>
+            <li><b>Leaderboard</b> ranked by today, this week or this month, with your own row marked. The pet screen shows your rank too.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Cloud database</h3>
+          <ul>
+            <li><b>PostgreSQL on Neon</b>, hosted in Singapore, stores every finished session in a sessions table.</li>
+            <li><b>Signed by the pet</b> and passed on by the laptop, so a session reaches the server only when a real pet finished it.</li>
+            <li><b>Credentials stay server-side</b> in an environment file that is kept out of the repository.</li>
+          </ul>
+          <div class="fields">
+            <table>
+              <thead><tr><th>Session field</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>planned_seconds</td><td>Length you set on the pet</td></tr>
+                <tr><td>focused_seconds</td><td>Planned or elapsed time, minus time off task</td></tr>
+                <tr><td>slips</td><td>Times you drifted off task</td></tr>
+                <tr><td>status</td><td>How the session ended</td></tr>
+                <tr><td>box_verified</td><td>Box online for the whole session</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="stack" aria-label="Technologies"><span>JavaScript</span><span>HTML / CSS</span><span>PostgreSQL</span><span>Neon</span><span>FastAPI</span><span>Python</span></div>
+      <p class="intro">I also tested the whole flow with the team and was the second video editor, scripting and cutting the cloud database and leaderboard sections of our demo video.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Team of seven</p>
+      <h2>Who did what</h2>
+      <div class="team">
+        <div><b>Min Teck</b><span>TinyPet and Focus Guard idea, video editor</span></div>
+        <div><b>Phone</b><span>FocusBox idea, hardware testing</span></div>
+        <div><b>Yu Zhe</b><span>3D printing, assembling the casing</span></div>
+        <div><b>Jia Yuan</b><span>3D modelling, printing and assembly</span></div>
+        <div><b>Jia Hua</b><span>Camera phone detection, hardware testing</span></div>
+        <div><b>Darrell</b><span>Coordination, testing, debugging and refactoring code</span></div>
+        <div class="me"><b>Suria</b><span>Web UI, cloud database, video editor</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Earlier projects</p>
+      <h2>More projects</h2>
+      <div class="mini">
+        <div class="card">
+          <h3>Fruit Ordering Website</h3>
+          <span class="when">Oct 2022 – Feb 2023</span>
+          <p>Ordering site built on the MVC pattern with a relational database and error handling for bad input.</p>
+          <div class="stack"><span>MVC</span><span>HTML</span><span>CSS</span><span>SQL</span></div>
+        </div>
+        <div class="card">
+          <h3>Music Streaming Website</h3>
+          <span class="when">Jun 2022 – Aug 2022</span>
+          <p>Full-stack site with secure login, favourite playlists and songs, and profile pictures.</p>
+          <div class="stack"><span>PHP</span><span>JavaScript</span><span>MySQL</span><span>HTML5</span></div>
+        </div>
+        <div class="card">
+          <h3>Kung Fu v/s Zombies</h3>
+          <span class="when">Oct 2021 – Feb 2022</span>
+          <p>2D game with snake-style movement, a custom look and a speed that rises each level.</p>
+          <div class="stack"><span>C#</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CERTIFICATES ============ -->
+<div class="view" id="view-certificates">
+  <div class="wrap page-head">
+    <p class="kicker">Certificates</p>
+    <h1>Awards and certificates</h1>
+    <p class="intro">Awards I have received, and course certificates as I complete them.</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Awards</p>
+      <h2>Recognition</h2>
+      <div class="awards">
+        <div class="card award">
+          <span class="when">AY2022 · Semester 1</span>
+          <h3>Best in Digital Media and Design</h3>
+          <p>Awarded at the semester showcase.</p>
+        </div>
+        <div class="card award">
+          <span class="when">2017 – 2018 · Secondary 1 and 2</span>
+          <h3>Academic Excellence Award, twice</h3>
+          <p>Received in both Secondary 1 and Secondary 2 at Peicai Secondary School.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Courses</p>
+      <h2>Course certificates</h2>
+      <div id="certs"></div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Get in touch</h2>
+      <p>Open to software engineering internships and to talking about FocusBox.</p>
+      <a class="mail" href="mailto:suriapraksh7@gmail.com">suriapraksh7@gmail.com</a>
+    </div>
+    <div class="facts">
+      <span>Thiruvalaku Suriaprakash</span>
+      <span>BEng, Infocomm Technology (Software Engineering), SIT, from Aug 2026</span>
+      <span>Diploma in Infocomm and Media Engineering, Nanyang Polytechnic, 2024</span>
+      <span>Software engineering intern, Omnicam, Sep 2023 – Feb 2024</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+(function(){
+  /* ---- certificates: add entries here as {title, issuer, date, url} ---- */
+  var CERTS = [];
+
+  var box = document.getElementById("certs");
+  if(CERTS.length){
+    var g = document.createElement("div"); g.className = "certs";
+    CERTS.forEach(function(c){
+      var d = document.createElement("div"); d.className = "card cert";
+      var h = document.createElement("h3"); h.textContent = c.title; d.appendChild(h);
+      var w = document.createElement("span"); w.className = "when"; w.textContent = c.issuer + " · " + c.date; d.appendChild(w);
+      if(c.url){ var a = document.createElement("a"); a.href = c.url; a.textContent = "View certificate"; a.style.display = "block"; a.style.marginTop = "10px"; d.appendChild(a); }
+      g.appendChild(d);
+    });
+    box.appendChild(g);
+  } else {
+    box.innerHTML = '<div class="empty"><b>Course certificates are on their way</b>I am working through courses on data structures, databases and AI alongside my degree. Each certificate will be listed here with its issuer and date.</div>';
+  }
+
+  /* ---- 3D viewer: assembly.json is exported from the CAD file (indexed meshes, positions in 0.025 mm steps) ---- */
+  var G = {started:false, ready:false, e:0, eT:0, lid:0, lidT:0, focus:"whole", state:"on", boxOpen:false, raf:{}};
+  var el = function(id){ return document.getElementById(id); };
+  var DIR = [0.55, 0.45, 1];
+  var FOCUS = {
+    whole:    {c:[-31,52,-2],  d:560, fact:"The lockbox (130 × 207 × 70 mm) with the monitor on its lid, and the portable TinyPet beside it, placed as in our CAD file."},
+    focusbox: {c:[0,95,-20],    d:600, fact:"The lockbox has a hinged lid that carries the monitor. Sensors under the lid check that the lid is shut and the phone is inside."},
+    pet:      {c:[-105,26,40], d:230, dir:[-0.6,0.4,1], fact:"TinyPet, the portable monitor: its own screen, four side buttons and a power slider. The drawer holds the electronics."}
+  };
+  var OFFS = {rear:-70, drawer:-38, oled:-18, keeper:-30};   // sliding out of the back, in mm along z
+  var LID_MAX = 100 * Math.PI/180;
+  function reduced(){ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function fail(){ el("stagemsg").textContent = "The 3D view could not load. Refresh the page to try again."; }
+  function geoFrom(p){
+    var pos = new Float32Array(p.pos.length);
+    for(var i=0;i<pos.length;i++) pos[i] = p.pos[i]/p.q;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    g.setIndex(p.idx);
+    var U = THREE.BufferGeometryUtils;
+    if(U && U.toCreasedNormals) return U.toCreasedNormals(g, 0.6);
+    g = g.toNonIndexed(); g.computeVertexNormals(); return g;
+  }
+  function render(){
+    if(!G.ready) return;
+    G.head.position.set(G.cam.position.x+80, G.cam.position.y+140, G.cam.position.z);
+    G.head.target.position.copy(G.controls.target);
+    G.r.render(G.scene, G.cam);
+  }
+  function resize(){
+    var st = el("stage"), w = st.clientWidth, h = st.clientHeight;
+    if(!w || !h || !G.r) return;
+    G.r.setSize(w, h, false);
+    G.cam.aspect = w/h; G.cam.updateProjectionMatrix();
+    render();
+  }
+  function tween(key, from, to, ms, apply){
+    cancelAnimationFrame(G.raf[key]);
+    if(reduced() || !G.ready){ apply(to); return; }
+    var t0 = performance.now();
+    (function step(now){
+      var k = Math.min(1,(now-t0)/ms), s = k*k*(3-2*k);
+      apply(from + (to-from)*s);
+      if(k < 1) G.raf[key] = requestAnimationFrame(step);
+    })(t0);
+  }
+  /* ---- screens drawn on canvases (96 x 64 display, drawn at 6x) ---- */
+  var SC = 6;
+  function mkScreen(){
+    var c = document.createElement("canvas"); c.width = 96*SC; c.height = 64*SC;
+    return {c:c, x:c.getContext("2d"), tex:null};
+  }
+  function txt(x, s, px, py, size, color, align){
+    x.font = "bold " + (size*SC) + "px 'IBM Plex Mono', 'Courier New', monospace";
+    x.fillStyle = color; x.textAlign = align || "left"; x.textBaseline = "alphabetic";
+    x.fillText(s, px*SC, py*SC);
+  }
+  function drawPet(sc, bad){
+    var x = sc.x, face = bad ? "#ff7b6b" : "#6ff3cb";
+    x.fillStyle = "#162429"; x.fillRect(0,0,96*SC,64*SC);
+    x.fillStyle = face; x.fillRect(30*SC,12*SC,36*SC,27*SC);
+    x.fillStyle = "#162429";
+    x.fillRect(37*SC,20*SC,4.5*SC,7*SC); x.fillRect(54.5*SC,20*SC,4.5*SC,7*SC);
+    if(bad){ x.fillRect(41*SC,33*SC,14*SC,2*SC); x.fillRect(39*SC,35*SC,3*SC,2*SC); x.fillRect(54*SC,35*SC,3*SC,2*SC); }
+    else    { x.fillRect(41*SC,31*SC,14*SC,2*SC); }
+    if(bad) txt(x, "DISTRACTED!", 48, 58, 9, "#ff9a8c", "center");
+    else    txt(x, "25:00", 48, 58, 15, "#6ff3cb", "center");
+    sc.tex.needsUpdate = true;
+  }
+  function drawBox(sc, open){
+    var x = sc.x;
+    x.fillStyle = "#000"; x.fillRect(0,0,96*SC,64*SC);
+    var G1 = "#5cff7a", Y = "#ffe45c", W = "#ffffff";
+    txt(x, open ? "Lid: OPEN" : "Lid: closed", 1, 11, 10, open ? Y : G1);
+    txt(x, open ? "Phone: --" : "Phone: in", 1, 25, 10, open ? W : G1);
+    txt(x, "Dist:53mm", 1, 39, 10, W);
+    txt(x, "Floor:62mm", 1, 53, 10, W);
+    txt(x, "BLE: linked", 1, 63, 8, G1);
+    sc.tex.needsUpdate = true;
+  }
+  function paintScreens(){
+    drawPet(G.sPet, G.state === "bad");
+    drawBox(G.sBox, G.boxOpen);
+    render();
+  }
+  function pose(){
+    G.movers.forEach(function(m){
+      m.obj.position.z = m.base + (OFFS[m.role]||0) * G.e;
+    });
+  }
+  function setLid(v){
+    G.lidT = v;
+    document.querySelectorAll("[data-l]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.l === v)); });
+    if(!G.ready) return;
+    tween("lid", G.lid, v, 800, function(val){
+      G.lid = val; G.pivot.rotation.x = -val*LID_MAX;
+      var open = val > 0.05;
+      if(open !== G.boxOpen){ G.boxOpen = open; drawBox(G.sBox, open); }
+      render();
+    });
+  }
+  function setExplode(v){
+    G.eT = v;
+    document.querySelectorAll("[data-e]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.e === v)); });
+    if(!G.ready) return;
+    tween("e", G.e, v, 650, function(val){ G.e = val; pose(); render(); });
+    goFocus(G.focus, true);
+  }
+  function setState(st){
+    G.state = st;
+    document.querySelectorAll("[data-s]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.s === st)); });
+    if(G.ready) paintScreens();
+  }
+  function goFocus(name, keepAngle){
+    var F = FOCUS[name]; G.focus = name;
+    document.querySelectorAll("[data-f]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === name)); });
+    el("vfact").textContent = F.fact;
+    if(!G.ready) return;
+    var dir = keepAngle ? G.cam.position.clone().sub(G.controls.target).normalize()
+                        : new THREE.Vector3((F.dir||DIR)[0],(F.dir||DIR)[1],(F.dir||DIR)[2]).normalize();
+    var toT = new THREE.Vector3(F.c[0],F.c[1],F.c[2]);
+    var toP = toT.clone().add(dir.multiplyScalar(F.d*(name === "pet" ? 1 + 0.5*G.eT : 1 + 0.2*G.eT)));
+    var fromT = G.controls.target.clone(), fromP = G.cam.position.clone();
+    tween("cam", 0, 1, 600, function(k){
+      G.controls.target.lerpVectors(fromT, toT, k);
+      G.cam.position.lerpVectors(fromP, toP, k);
+      G.controls.update(); render();
+    });
+  }
+  function init3d(){
+    if(G.started){ resize(); return; }
+    G.started = true;
+    if(!window.THREE || !THREE.OrbitControls){ fail(); return; }
+    try{ G.r = new THREE.WebGLRenderer({canvas:el("glc"), antialias:true, alpha:true}); }catch(err){ fail(); return; }
+    G.r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+    G.scene = new THREE.Scene();
+    G.cam = new THREE.PerspectiveCamera(30, 4/3, 5, 4000);
+    G.scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7686, 0.5));
+    G.head = new THREE.DirectionalLight(0xffffff, 0.65);
+    G.scene.add(G.head); G.scene.add(G.head.target);
+    G.controls = new THREE.OrbitControls(G.cam, el("glc"));
+    G.controls.enableZoom = false; G.controls.enablePan = false; G.controls.rotateSpeed = 0.9;
+    G.controls.addEventListener("change", render);
+    fetch("assembly.json").then(function(r){ if(!r.ok) throw new Error("model"); return r.json(); }).then(function(recs){
+      var meta = recs[0], hinge = meta.hinge, mats = {};
+      Object.keys(meta.colors).forEach(function(k){
+        mats[k] = new THREE.MeshStandardMaterial({color:meta.colors[k], roughness: k === "black" ? 0.35 : 0.5, metalness:0});
+      });
+      var boxG = new THREE.Group(), petG = new THREE.Group(), pivot = new THREE.Group(), inner = new THREE.Group();
+      pivot.position.set(hinge[0],hinge[1],hinge[2]); inner.position.set(-hinge[0],-hinge[1],-hinge[2]);
+      pivot.add(inner); G.scene.add(boxG, petG, pivot); G.pivot = pivot;
+      G.movers = [];
+      var target = {box:boxG, lid:inner, pet:petG};
+      G.sPet = mkScreen(); G.sBox = mkScreen();
+      [G.sPet, G.sBox].forEach(function(sc){ sc.tex = new THREE.CanvasTexture(sc.c); sc.tex.anisotropy = 4; });
+      recs.forEach(function(p){
+        if(p.type === "part"){
+          var m = new THREE.Mesh(geoFrom(p), mats[p.mat] || mats.porcelain);
+          target[p.group].add(m);
+          if(OFFS[p.role]) G.movers.push({obj:m, base:0, role:p.role});
+        } else if(p.type === "screen"){
+          var pl = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h),
+            new THREE.MeshBasicMaterial({map:(p.id === "pet" ? G.sPet : G.sBox).tex, toneMapped:false}));
+          pl.position.set(p.center[0], p.center[1], p.center[2]);
+          target[p.group].add(pl);
+          G.movers.push({obj:pl, base:p.center[2], role:"oled"});
+        }
+      });
+      G.ready = true;
+      el("stagemsg").style.display = "none";
+      resize(); paintScreens();
+      var F = FOCUS.whole, d = new THREE.Vector3(DIR[0],DIR[1],DIR[2]).normalize().multiplyScalar(F.d);
+      G.controls.target.set(F.c[0],F.c[1],F.c[2]);
+      G.cam.position.set(F.c[0]+d.x, F.c[1]+d.y, F.c[2]+d.z);
+      G.controls.update(); render();
+      el("vfact").textContent = F.fact;
+    }).catch(fail);
+    if(window.ResizeObserver){ new ResizeObserver(resize).observe(el("stage")); } else { window.addEventListener("resize", resize); }
+    document.querySelectorAll("[data-f]").forEach(function(b){ b.addEventListener("click", function(){ goFocus(b.dataset.f, false); }); });
+    document.querySelectorAll("[data-l]").forEach(function(b){ b.addEventListener("click", function(){ setLid(+b.dataset.l); }); });
+    document.querySelectorAll("[data-e]").forEach(function(b){ b.addEventListener("click", function(){ setExplode(+b.dataset.e); }); });
+    document.querySelectorAll("[data-s]").forEach(function(b){ b.addEventListener("click", function(){ setState(b.dataset.s); }); });
+    function zoom(f){
+      if(!G.ready) return;
+      var off = G.cam.position.clone().sub(G.controls.target), len = Math.min(900, Math.max(60, off.length()*f));
+      off.setLength(len); G.cam.position.copy(G.controls.target).add(off); G.controls.update(); render();
+    }
+    el("zin").addEventListener("click", function(){ zoom(0.8); });
+    el("zout").addEventListener("click", function(){ zoom(1.25); });
+    el("zreset").addEventListener("click", function(){ goFocus(G.focus, false); });
+  }
+
+  /* ---- hash routing: #home, #projects, #certificates; #contact scrolls to the footer ---- */
+  var VIEWS = ["home","projects","certificates"], current = "home";
+  function route(){
+    var h = (location.hash || "").replace("#","");
+    if(h === "contact"){ document.getElementById("contact").scrollIntoView(); mark("contact"); return; }
+    var anchor = null;
+    if(h === "demo-video" || h === "model3d"){ anchor = h; h = "projects"; }
+    if(VIEWS.indexOf(h) === -1) h = "home";
+    var changed = h !== current || !route.done;
+    current = h; route.done = true;
+    VIEWS.forEach(function(v){ document.getElementById("view-" + v).classList.toggle("on", v === h); });
+    mark(h);
+    if(h === "projects") init3d();
+    if(anchor){ document.getElementById(anchor).scrollIntoView(); }
+    else if(changed) window.scrollTo(0, 0);
+  }
+  function mark(name){
+    document.querySelectorAll("[data-nav]").forEach(function(a){
+      if(a.dataset.nav === name) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  /* ---- pet screen demo ---- */
+  var S = {
+    on:    {label:"ON TASK",        bad:false, mouth:"M22 40 Q32 50 42 40", note:"Focus Guard sees an allowed app, so the pet stays happy and the countdown counts as focus time."},
+    window:{label:"DISTRACTED!",    bad:true,  mouth:"M22 47 Q32 37 42 47", note:"A window that is not on the allowed list has been in front for more than three seconds. The alarm sounds until you switch back."},
+    phone: {label:"Phone in view",  bad:true,  mouth:"M22 47 Q32 37 42 47", note:"The laptop camera has seen a phone for about two seconds. Frames are checked on the laptop and never saved or sent."},
+    cover: {label:"Camera blocked", bad:true,  mouth:"M22 47 Q32 37 42 47", note:"Covering the camera counts as a distraction too, so it cannot be used to dodge the phone check."},
+    box:   {label:"Box moved",      bad:true,  mouth:"M22 47 Q32 37 42 47", note:"The accelerometer felt the box being picked up or shaken during the session."}
+  };
+  var PLANNED = 1500, state = "on", elapsed = 0, off = 0, slips = 0;
+  var $ = function(id){ return document.getElementById(id); };
+  function mmss(n){ n = Math.max(0, n); return Math.floor(n/60) + ":" + String(n%60).padStart(2,"0"); }
+  function paint(){
+    var s = S[state];
+    $("label").textContent = s.label;
+    $("mouth").setAttribute("d", s.mouth);
+    $("screen").className = "screen" + (s.bad ? " bad" : "");
+    $("note").textContent = s.note;
+    $("left").textContent = mmss(PLANNED - elapsed);
+    $("off").textContent = mmss(off);
+    $("foc").textContent = Math.max(0, Math.min(PLANNED, elapsed) - off);
+    $("slips").textContent = slips;
+    $("stat").textContent = elapsed >= PLANNED ? "completed" : "running";
+    document.querySelectorAll(".seg button[data-s]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.s === state));
+    });
+  }
+  document.querySelectorAll(".seg button[data-s]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var next = b.dataset.s;
+      if(next !== "on" && state === "on"){ slips++; }
+      state = next; paint();
+    });
+  });
+  $("reset").addEventListener("click", function(){ state = "on"; elapsed = 0; off = 0; slips = 0; paint(); });
+  setInterval(function(){
+    if(elapsed >= PLANNED) return;
+    elapsed++;
+    if(state !== "on") off++;
+    paint();
+  }, 1000);
+  paint();
+})();
+</script>
+</body>
+</html>
